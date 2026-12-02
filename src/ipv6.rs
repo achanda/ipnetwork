@@ -164,7 +164,7 @@ impl Ipv6Network {
 
     /// Checks if the given `Ipv6Network` is a subnet of the other.
     pub fn is_subnet_of(self, other: Ipv6Network) -> bool {
-        other.ip() <= self.ip() && other.broadcast() >= self.broadcast()
+        other.network() <= self.network() && other.broadcast() >= self.broadcast()
     }
 
     /// Checks if the given `Ipv6Network` is a supernet of the other.
@@ -719,6 +719,25 @@ mod test {
                 "testing with {src} and {dest}"
             );
         }
+    }
+
+    // Regression test for https://github.com/achanda/ipnetwork/issues/152
+    // `is_subnet_of` must compare network addresses, not raw stored addresses.
+    #[test]
+    fn test_is_subnet_of_uses_network_address() {
+        let smaller: Ipv6Network = "2001:db8:1::/48".parse().unwrap();
+        let larger: Ipv6Network = "2001:db8:1::/47".parse().unwrap();
+        // 2001:db8:1::/47 has network address 2001:db8::, so the /47 is not a
+        // subnet of the /48, and the /48 is not a supernet of the /47.
+        assert!(!larger.is_subnet_of(smaller));
+        assert!(!smaller.is_supernet_of(larger));
+
+        // Networks denoting the same range (even with non-zero host bits) are
+        // subnets of each other.
+        let a: Ipv6Network = "2001:db8::/64".parse().unwrap();
+        let b: Ipv6Network = "2001:db8::5/64".parse().unwrap();
+        assert!(a.is_subnet_of(b));
+        assert!(b.is_subnet_of(a));
     }
 
     #[test]
