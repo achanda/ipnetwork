@@ -149,7 +149,7 @@ impl Ipv4Network {
 
     /// Checks if the given `Ipv4Network` is a subnet of the other.
     pub fn is_subnet_of(self, other: Ipv4Network) -> bool {
-        other.ip() <= self.ip() && other.broadcast() >= self.broadcast()
+        other.network() <= self.network() && other.broadcast() >= self.broadcast()
     }
 
     /// Checks if the given `Ipv4Network` is a supernet of the other.
@@ -726,6 +726,29 @@ mod test {
                 "testing with {src} and {dest}"
             );
         }
+    }
+
+    // Regression test for https://github.com/achanda/ipnetwork/issues/152
+    // `is_subnet_of`/`is_supernet_of` must compare the network addresses, not the
+    // raw stored addresses.
+    #[test]
+    fn test_is_subnet_of_uses_network_address() {
+        let smaller: Ipv4Network = "10.1.0.0/16".parse().unwrap();
+        let larger: Ipv4Network = "10.1.0.0/15".parse().unwrap();
+        // 10.1.0.0/15 is 10.0.0.0 - 10.1.255.255, so it contains the /16.
+        assert!(smaller.is_subnet_of(larger));
+        assert!(larger.is_supernet_of(smaller));
+        // The reverse must not hold: the /15 is not inside the /16. Comparing the
+        // raw stored address (10.1.0.0 for both) used to report it as if it were.
+        assert!(!larger.is_subnet_of(smaller));
+        assert!(!smaller.is_supernet_of(larger));
+
+        // Networks that denote the same range (even with non-zero host bits) are
+        // subnets of each other.
+        let a: Ipv4Network = "10.0.0.0/24".parse().unwrap();
+        let b: Ipv4Network = "10.0.0.5/24".parse().unwrap();
+        assert!(a.is_subnet_of(b));
+        assert!(b.is_subnet_of(a));
     }
 
     #[test]
