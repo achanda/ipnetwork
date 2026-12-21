@@ -727,8 +727,10 @@ mod test {
     fn test_is_subnet_of_uses_network_address() {
         let smaller: Ipv6Network = "2001:db8:1::/48".parse().unwrap();
         let larger: Ipv6Network = "2001:db8:1::/47".parse().unwrap();
-        // 2001:db8:1::/47 has network address 2001:db8::, so the /47 is not a
-        // subnet of the /48, and the /48 is not a supernet of the /47.
+        // 2001:db8:1::/47 is 2001:db8:: - 2001:db8:1:ffff:..., so it contains the /48.
+        assert!(smaller.is_subnet_of(larger));
+        assert!(larger.is_supernet_of(smaller));
+        // The reverse must not hold: the /47 is not inside the /48.
         assert!(!larger.is_subnet_of(smaller));
         assert!(!smaller.is_supernet_of(larger));
 

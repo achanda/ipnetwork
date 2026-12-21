@@ -730,14 +730,16 @@ mod test {
 
     // Regression test for https://github.com/achanda/ipnetwork/issues/152
     // `is_subnet_of`/`is_supernet_of` must compare the network addresses, not the
-    // raw stored addresses, otherwise a smaller network is wrongly reported as a
-    // supernet of a larger one that shares the same stored address.
+    // raw stored addresses.
     #[test]
     fn test_is_subnet_of_uses_network_address() {
         let smaller: Ipv4Network = "10.1.0.0/16".parse().unwrap();
         let larger: Ipv4Network = "10.1.0.0/15".parse().unwrap();
-        // 10.1.0.0/15 has network address 10.0.0.0, so the /16 is not inside it,
-        // and the /15 (a larger network) is not a subnet of the /16.
+        // 10.1.0.0/15 is 10.0.0.0 - 10.1.255.255, so it contains the /16.
+        assert!(smaller.is_subnet_of(larger));
+        assert!(larger.is_supernet_of(smaller));
+        // The reverse must not hold: the /15 is not inside the /16. Comparing the
+        // raw stored address (10.1.0.0 for both) used to report it as if it were.
         assert!(!larger.is_subnet_of(smaller));
         assert!(!smaller.is_supernet_of(larger));
 
