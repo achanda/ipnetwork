@@ -365,8 +365,13 @@ impl Iterator for Ipv6NetworkIterator {
 
     fn size_hint(&self) -> (usize, Option<usize>) {
         if let Some(n) = self.next {
-            let elms = (self.end - n + 1) as usize;
-            (elms, Some(elms))
+            match (self.end - n)
+                .checked_add(1)
+                .and_then(|elms| usize::try_from(elms).ok())
+            {
+                Some(elms) => (elms, Some(elms)),
+                None => (usize::MAX, None),
+            }
         } else {
             (0, None)
         }
@@ -634,6 +639,41 @@ mod test {
             iter.next().unwrap()
         );
         assert_eq!((0, None), iter.size_hint());
+
+        let cidr: Ipv6Network = "2001:db8::/120".parse().unwrap();
+        let mut iter = cidr.iter();
+        assert_eq!((256, Some(256)), iter.size_hint());
+        iter.next_back();
+        assert_eq!((255, Some(255)), iter.size_hint());
+
+        #[cfg(target_pointer_width = "64")]
+        {
+            let cidr: Ipv6Network = "2001:db8::/65".parse().unwrap();
+            let iter = cidr.iter();
+            assert_eq!((1 << 63, Some(1 << 63)), iter.size_hint());
+        }
+    }
+
+    #[test]
+    fn iterator_v6_size_hint_huge() {
+        // These networks hold more addresses than fit in a usize, so the
+        // upper bound is unknown.
+        for cidr in ["2001:db8::/32", "::/0"] {
+            let cidr: Ipv6Network = cidr.parse().unwrap();
+            let mut iter = cidr.iter();
+            assert_eq!((usize::MAX, None), iter.size_hint());
+            iter.next();
+            assert_eq!((usize::MAX, None), iter.size_hint());
+        }
+
+        #[cfg(target_pointer_width = "64")]
+        {
+            let cidr: Ipv6Network = "2001:db8::/64".parse().unwrap();
+            let mut iter = cidr.iter();
+            assert_eq!((usize::MAX, None), iter.size_hint());
+            iter.next();
+            assert_eq!((usize::MAX, Some(usize::MAX)), iter.size_hint());
+        }
     }
 
     #[test]

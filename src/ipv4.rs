@@ -132,7 +132,7 @@ impl Ipv4Network {
     pub fn iter(self) -> Ipv4NetworkIterator {
         let mask = ipv4_mask_bits(self.prefix);
         let start = self.addr.to_bits() & mask;
-        let end = start + (self.size() - 1);
+        let end = start | !mask;
         Ipv4NetworkIterator {
             next: Some(start),
             end,
@@ -365,8 +365,10 @@ impl Iterator for Ipv4NetworkIterator {
 
     fn size_hint(&self) -> (usize, Option<usize>) {
         if let Some(n) = self.next {
-            let elms = (self.end - n + 1) as usize;
-            (elms, Some(elms))
+            match usize::try_from(u64::from(self.end - n) + 1) {
+                Ok(elms) => (elms, Some(elms)),
+                Err(_) => (usize::MAX, None),
+            }
         } else {
             (0, None)
         }
@@ -590,7 +592,7 @@ mod test {
     #[test]
     #[ignore]
     fn iterator_v4_huge() {
-        let cidr: Ipv4Network = "0/0".parse().unwrap();
+        let cidr: Ipv4Network = "0.0.0.0/0".parse().unwrap();
         let mut iter = cidr.iter();
         for i in 0..(u32::MAX as u64 + 1) {
             assert_eq!(i as u32, u32::from(iter.next().unwrap()));
@@ -612,9 +614,21 @@ mod test {
         iter.next();
         assert_eq!((0, None), iter.size_hint());
 
-        let cidr: Ipv4Network = "192.168.0.0/0".parse().unwrap();
-        let iter = cidr.iter();
-        assert_eq!((4294967295, Some(4294967295)), iter.size_hint());
+        #[cfg(target_pointer_width = "64")]
+        {
+            let cidr: Ipv4Network = "192.168.0.0/0".parse().unwrap();
+            let iter = cidr.iter();
+            assert_eq!((4294967296, Some(4294967296)), iter.size_hint());
+        }
+    }
+
+    #[test]
+    fn iterator_v4_full_range_last() {
+        let cidr: Ipv4Network = "0.0.0.0/0".parse().unwrap();
+        let mut iter = cidr.iter();
+        assert_eq!(Ipv4Addr::new(255, 255, 255, 255), iter.next_back().unwrap());
+        assert_eq!(Ipv4Addr::new(255, 255, 255, 254), iter.next_back().unwrap());
+        assert_eq!(Ipv4Addr::new(0, 0, 0, 0), iter.next().unwrap());
     }
 
     #[test]
