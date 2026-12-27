@@ -94,10 +94,18 @@ impl IpNetwork {
 
     /// Constructs a new `IpNetwork` from a network address and a network mask.
     ///
-    /// If the netmask is not valid this will return an `IpNetworkError::InvalidPrefix`.
+    /// The address and netmask must use the same IP version. If they do not, or if the
+    /// netmask is not valid, this will return an `IpNetworkError::InvalidPrefix`.
     pub fn with_netmask(netaddr: IpAddr, netmask: IpAddr) -> Result<Self, IpNetworkError> {
-        let prefix = ip_mask_to_prefix(netmask)?;
-        Self::new(netaddr, prefix)
+        match (netaddr, netmask) {
+            (IpAddr::V4(addr), IpAddr::V4(mask)) => {
+                Ipv4Network::with_netmask(addr, mask).map(Self::V4)
+            }
+            (IpAddr::V6(addr), IpAddr::V6(mask)) => {
+                Ipv6Network::with_netmask(addr, mask).map(Self::V6)
+            }
+            _ => Err(IpNetworkError::InvalidPrefix),
+        }
     }
 
     /// Returns the IP part of a given `IpNetwork`
