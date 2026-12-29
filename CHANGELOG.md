@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.21.2](https://github.com/achanda/ipnetwork/compare/v0.21.1...v0.21.2) - 2026-12-29
+## [0.22.0](https://github.com/achanda/ipnetwork/compare/v0.21.1...v0.22.0) - 2026-12-29
 
 ### Other
 
@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Compare network addresses in is_subnet_of ([#235](https://github.com/achanda/ipnetwork/pull/235))
 - Support double-ended network iteration ([#234](https://github.com/achanda/ipnetwork/pull/234))
 - Optimize IP network mask arithmetic ([#232](https://github.com/achanda/ipnetwork/pull/232))
-- Upgrade schemars to 1.0 ([#226](https://github.com/achanda/ipnetwork/pull/226))
+- **Breaking (schemars feature):** Upgrade schemars to 1.0 ([#226](https://github.com/achanda/ipnetwork/pull/226))
 - Impl From<Ipv4Addr, Ipv6Addr> for IpNetwork ([#218](https://github.com/achanda/ipnetwork/pull/218))
 - Iterator size hints ([#217](https://github.com/achanda/ipnetwork/pull/217))
 - Add `ip_mask_to_prefix_checked` ([#214](https://github.com/achanda/ipnetwork/pull/214))
