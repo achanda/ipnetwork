@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0](https://github.com/achanda/ipnetwork/compare/v0.21.1...v0.22.0) - 2026-12-29
+
+### Other
+
+- Change default branch from 'main' to 'master'
+- Reject mismatched address and netmask families ([#238](https://github.com/achanda/ipnetwork/pull/238))
+- Compare network addresses in is_subnet_of ([#235](https://github.com/achanda/ipnetwork/pull/235))
+- Support double-ended network iteration ([#234](https://github.com/achanda/ipnetwork/pull/234))
+- Optimize IP network mask arithmetic ([#232](https://github.com/achanda/ipnetwork/pull/232))
+- **Breaking (schemars feature):** Upgrade schemars to 1.0 ([#226](https://github.com/achanda/ipnetwork/pull/226))
+- Impl From<Ipv4Addr, Ipv6Addr> for IpNetwork ([#218](https://github.com/achanda/ipnetwork/pull/218))
+- Iterator size hints ([#217](https://github.com/achanda/ipnetwork/pull/217))
+- Add `ip_mask_to_prefix_checked` ([#214](https://github.com/achanda/ipnetwork/pull/214))
+- Add `rust-version` to `Cargo.toml` and set MSRV to 1.80.0 ([#215](https://github.com/achanda/ipnetwork/pull/215))
+- Make `IpNetwork::is_ipv4` and `IpNetwork::is_ipv6` const ([#213](https://github.com/achanda/ipnetwork/pull/213))
+- Make `IpNetwork::ip` const ([#212](https://github.com/achanda/ipnetwork/pull/212))
+- Make `IpNetwork::broadcast` const ([#211](https://github.com/achanda/ipnetwork/pull/211))
+- Make `IpNetwork::network` const ([#210](https://github.com/achanda/ipnetwork/pull/210))
+- Make `IpNetwork::prefix` const ([#209](https://github.com/achanda/ipnetwork/pull/209))
+- Make `IpNetwork::contains` const ([#208](https://github.com/achanda/ipnetwork/pull/208))
+- Make `IpNetwork::mask` const ([#207](https://github.com/achanda/ipnetwork/pull/207))
+
 ## [0.21.1](https://github.com/achanda/ipnetwork/compare/v0.21.0...v0.21.1) - 2025-01-07
 
 ### Other

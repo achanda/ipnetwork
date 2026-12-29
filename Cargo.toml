@@ -1,6 +1,6 @@
 [package]
 name = "ipnetwork"
-version = "0.21.1"
+version = "0.22.0"
 authors = ["Abhishek Chanda <abhishek.becs@gmail.com>", "Linus Färnstrand <faern@faern.net>"]
 description = "A library to work with IP CIDRs in Rust"
 license = "MIT OR Apache-2.0"
