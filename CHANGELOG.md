@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.1](https://github.com/achanda/ipnetwork/compare/v0.22.0...v0.22.1) - 2026-12-29
+
+### Other
+
+- Update criterion requirement from 0.5.1 to 0.8.2 ([#231](https://github.com/achanda/ipnetwork/pull/231))
+
 ## [0.22.0](https://github.com/achanda/ipnetwork/compare/v0.21.1...v0.22.0) - 2026-12-29
 
 ### Other
